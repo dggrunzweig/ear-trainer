@@ -21,6 +21,23 @@ export const INTERVALS: readonly Interval[] = [
   { semitones: 12, name: 'Octave', short: 'P8' },
 ];
 
+export type IntervalPreset = {
+  name: string;
+  semitones: readonly number[];
+};
+
+/**
+ * Scale-derived interval sets, measured up from the tonic.
+ *
+ * Each set is bounded by the tonic at both ends: unison below, octave above.
+ */
+export const INTERVAL_PRESETS: readonly IntervalPreset[] = [
+  { name: 'Major', semitones: [0, 2, 4, 5, 7, 9, 11, 12] },
+  { name: 'Minor', semitones: [0, 2, 3, 5, 7, 8, 10, 12] },
+  { name: 'Major Pentatonic', semitones: [0, 2, 4, 7, 9, 12] },
+  { name: 'Minor Pentatonic', semitones: [0, 3, 5, 7, 10, 12] },
+];
+
 export const PITCH_CLASSES = [
   'C',
   'C#',

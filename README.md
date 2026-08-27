@@ -15,7 +15,7 @@ name it before moving on.
   octaves. Roots are drawn so that *both* notes of the interval land inside the
   range.
 - **Answer before advancing** — the next interval is locked until you identify
-  the current one. Wrong guesses grey out; the score tracks first-try accuracy.
+  the current one. Wrong guesses grey out.
 - **Hear it again** — every question plays twice automatically, and the replay
   button sounds it once more.
 
@@ -23,7 +23,10 @@ Tuning is A440 twelve-tone equal temperament: `f = 440 · 2^((midi − 69) / 12)
 
 ## Getting started
 
+Requires Node 22.12 or newer; `.nvmrc` pins the tested version.
+
 ```bash
+nvm use
 npm install
 npm run dev
 ```
@@ -40,7 +43,7 @@ npm run dev
 
 ## Stack
 
-TypeScript, React 19, Vite 6, Tailwind CSS v4, Vitest.
+TypeScript, React 19, Vite 8, Tailwind CSS v4, Vitest.
 
 ## Layout
 

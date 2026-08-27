@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  INTERVAL_PRESETS,
   INTERVALS,
   makeQuestion,
   PLAYED_MODES,
@@ -36,6 +37,47 @@ describe('intervals', () => {
     expect(INTERVALS.map((interval) => interval.semitones)).toEqual([
       0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12,
     ]);
+  });
+});
+
+describe('interval presets', () => {
+  const bySemitones = (name: string) =>
+    INTERVAL_PRESETS.find((preset) => preset.name === name)?.semitones;
+
+  it('matches the major scale degrees', () => {
+    expect(bySemitones('Major')).toEqual([0, 2, 4, 5, 7, 9, 11, 12]);
+  });
+
+  it('matches the natural minor scale degrees', () => {
+    expect(bySemitones('Minor')).toEqual([0, 2, 3, 5, 7, 8, 10, 12]);
+  });
+
+  it('drops the 4th and 7th from major pentatonic', () => {
+    expect(bySemitones('Major Pentatonic')).toEqual([0, 2, 4, 7, 9, 12]);
+  });
+
+  it('drops the 2nd and 6th from minor pentatonic', () => {
+    expect(bySemitones('Minor Pentatonic')).toEqual([0, 3, 5, 7, 10, 12]);
+  });
+
+  it('brackets every preset with unison and octave', () => {
+    INTERVAL_PRESETS.forEach((preset) => {
+      expect(preset.semitones).toContain(0);
+      expect(preset.semitones).toContain(12);
+    });
+  });
+
+  it('only references intervals the trainer can offer', () => {
+    const known = new Set(INTERVALS.map((interval) => interval.semitones));
+    INTERVAL_PRESETS.forEach((preset) => {
+      preset.semitones.forEach((semitones) => expect(known).toContain(semitones));
+    });
+  });
+
+  it('lists each preset ascending with no duplicates', () => {
+    INTERVAL_PRESETS.forEach((preset) => {
+      expect(preset.semitones).toEqual([...new Set(preset.semitones)].sort((a, b) => a - b));
+    });
   });
 });
 

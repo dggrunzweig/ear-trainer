@@ -2,12 +2,14 @@ import clsx from 'clsx';
 import { useCallback, useState } from 'react';
 import { playInterval, stopAudio } from './audio';
 import {
+  INTERVAL_PRESETS,
   INTERVALS,
   PITCH_CLASSES,
   PLAY_MODES,
   makeQuestion,
   toMidi,
   toNoteName,
+  type IntervalPreset,
   type PitchClass,
   type PlayMode,
   type Question,
@@ -44,7 +46,6 @@ const App = () => {
   const [wrongGuesses, setWrongGuesses] = useState<ReadonlySet<number>>(new Set());
   const [isSolved, setIsSolved] = useState(false);
   const [isPlaying, setIsPlaying] = useState(false);
-  const [score, setScore] = useState({ correct: 0, total: 0 });
 
   const enabledIntervals = INTERVALS.filter((interval) =>
     enabled.has(interval.semitones),
@@ -79,19 +80,20 @@ const App = () => {
     if (!question || isSolved) return;
     if (semitones === question.semitones) {
       setIsSolved(true);
-      setScore((previous) => ({
-        correct: previous.correct + (wrongGuesses.size === 0 ? 1 : 0),
-        total: previous.total + 1,
-      }));
       return;
     }
     setWrongGuesses((previous) => new Set(previous).add(semitones));
   };
 
-  const toggleInterval = (semitones: number) => {
+  /** Clears the current question so a change can never strand an unanswerable one. */
+  const resetQuestion = () => {
     stopAudio();
     setIsPlaying(false);
     setQuestion(null);
+  };
+
+  const toggleInterval = (semitones: number) => {
+    resetQuestion();
     setEnabled((previous) => {
       const next = new Set(previous);
       if (next.has(semitones)) next.delete(semitones);
@@ -99,6 +101,15 @@ const App = () => {
       return next;
     });
   };
+
+  const selectIntervals = (semitones: readonly number[]) => {
+    resetQuestion();
+    setEnabled(new Set(semitones));
+  };
+
+  const isPresetActive = (preset: IntervalPreset) =>
+    enabled.size === preset.semitones.length &&
+    preset.semitones.every((semitones) => enabled.has(semitones));
 
   const answer = question
     ? INTERVALS[question.semitones]
@@ -109,9 +120,6 @@ const App = () => {
       <div className="mx-auto flex max-w-3xl flex-col gap-6">
         <header>
           <h1 className="text-3xl font-semibold tracking-tight">Interval Ear Trainer</h1>
-          <p className="mt-1 text-sm text-slate-400">
-            Identify the interval you hear. A440 equal temperament, sawtooth tone.
-          </p>
         </header>
 
         <section className="rounded-xl border border-slate-800 bg-slate-900/60 p-5">
@@ -123,25 +131,43 @@ const App = () => {
               <button
                 type="button"
                 className="hover:text-slate-100"
-                onClick={() => {
-                  setQuestion(null);
-                  setEnabled(new Set(INTERVALS.map((i) => i.semitones)));
-                }}
+                onClick={() =>
+                  selectIntervals(INTERVALS.map((interval) => interval.semitones))
+                }
               >
                 Select all
               </button>
               <button
                 type="button"
                 className="hover:text-slate-100"
-                onClick={() => {
-                  setQuestion(null);
-                  setEnabled(new Set());
-                }}
+                onClick={() => selectIntervals([])}
               >
                 Clear
               </button>
             </div>
           </div>
+
+          <div className="mt-3 flex flex-wrap items-center gap-2">
+            <span className="text-xs uppercase tracking-wide text-slate-500">
+              Presets
+            </span>
+            {INTERVAL_PRESETS.map((preset) => (
+              <button
+                key={preset.name}
+                type="button"
+                onClick={() => selectIntervals(preset.semitones)}
+                className={clsx(
+                  'rounded-full border px-3 py-1 text-xs transition',
+                  isPresetActive(preset)
+                    ? 'border-sky-400/70 bg-sky-500/20 text-sky-200'
+                    : 'border-slate-700 bg-slate-900 text-slate-400 hover:border-slate-500 hover:text-slate-200',
+                )}
+              >
+                {preset.name}
+              </button>
+            ))}
+          </div>
+
           <div className="mt-3 grid grid-cols-3 gap-2 sm:grid-cols-5">
             {INTERVALS.map((interval) => (
               <button
@@ -260,11 +286,6 @@ const App = () => {
             >
               Hear it again
             </button>
-            <span className="ml-auto text-sm text-slate-400">
-              {score.total > 0
-                ? `${score.correct}/${score.total} first try`
-                : 'No answers yet'}
-            </span>
           </div>
 
           {enabledIntervals.length === 0 && (
@@ -294,7 +315,7 @@ const App = () => {
                       disabled={isSolved || isWrong}
                       onClick={() => guess(interval.semitones)}
                       className={clsx(
-                        'rounded-lg border px-3 py-2 text-sm transition',
+                        'rounded-lg border px-3 py-2 text-left text-sm transition',
                         isAnswer && 'border-emerald-400 bg-emerald-500/25 text-emerald-100',
                         isWrong && 'border-rose-500/60 bg-rose-500/10 text-rose-300/60',
                         !isAnswer &&
@@ -302,7 +323,8 @@ const App = () => {
                           'border-slate-800 bg-slate-900 text-slate-200 enabled:hover:border-slate-600 disabled:text-slate-600',
                       )}
                     >
-                      {interval.name}
+                      <span className="block font-medium">{interval.short}</span>
+                      <span className="block text-xs opacity-70">{interval.name}</span>
                     </button>
                   );
                 })}

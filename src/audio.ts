@@ -55,7 +55,7 @@ const scheduleNote = (ctx: AudioContext, midi: number, startAt: number): void =>
   // A raw saw is harsh on high notes; track the fundamental so timbre stays
   // even across the range instead of getting brighter as pitch rises.
   filter.type = 'lowpass';
-  filter.frequency.value = Math.min(toFrequency(midi) * 8, 12000);
+  filter.frequency.value = Math.min(toFrequency(midi) * 16, 16000);
   filter.Q.value = 0.6;
 
   const endAt = startAt + NOTE_SECONDS;
